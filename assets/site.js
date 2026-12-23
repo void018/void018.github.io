@@ -13,7 +13,6 @@
 
   const members = [...roster.children].map((li) => ({
     id: li.dataset.id,
-    partner: li.dataset.partner,
     tab: $('a', li),
     url: $('a', li).href,
     name: $('span', li).textContent,
@@ -22,7 +21,7 @@
     color: getComputedStyle(li).getPropertyValue('--bg').trim(),
     ink: getComputedStyle(li).getPropertyValue('--ink').trim(),
   }));
-  const byId = Object.fromEntries(members.map((m) => [m.id, m]));
+  const longest = members.map((m) => m.bio).sort((a, b) => b.length - a.length)[0];
   let current = null, theatre = null, visible = true, progress = 1;
   const clock = () => performance.now() / 1000;
 
@@ -33,9 +32,8 @@
   const role = make('p', { className: 'role' });
   const bio = make('p', { className: 'bio' });
   const open = make('a', { className: 'btn', textContent: 'Open website' });
-  const partner = make('button', { className: 'btn btn-partner', type: 'button' });
   const card = make('div', { className: 'card', id: 'card' },
-    name, role, bio, make('div', { className: 'actions' }, open, partner),
+    name, role, bio, make('div', { className: 'actions' }, open),
     make('p', { className: 'keys', textContent: 'Use the left and right arrow keys to choose, and Enter to open the website.' }));
   const still = make('img', { alt: '', width: 900, height: 900 });
   const figure = make('div', { className: 'figure' }, still);
@@ -75,6 +73,7 @@
     } else {
       flood.style.background = m.color;
     }
+    journey.style.setProperty('--bg', m.color);
     stage.style.setProperty('--ink', m.ink);
     stage.style.setProperty('--stage-ink', m.ink);
     stage.style.setProperty('--bg', m.color);
@@ -91,8 +90,6 @@
     bio.textContent = m.bio;
     open.href = m.url;
     open.setAttribute('aria-label', `Open website: ${m.name}`);
-    partner.hidden = !m.partner;
-    if (m.partner) partner.textContent = `Co-op: ${twinSafe(byId[m.partner])}`;
     o.style.setProperty('--o-bg', m.color);
     o.style.setProperty('--o-face', `url("${new URL(`images/figures/${m.id}-face.webp`, document.baseURI)}")`);
     still.src = `images/figures/${m.id}.webp`;
@@ -103,11 +100,6 @@
       draw();
     }
     if (!quiet) blip(330 + members.indexOf(m) * 45);
-  }
-  // First name, or the last name when two members share the first.
-  function twinSafe(m) {
-    const [first] = m.name.split(' ');
-    return members.some((n) => n !== m && n.name.startsWith(`${first} `)) ? m.name : first;
   }
   const step = (by) => {
     const m = members[(members.indexOf(current) + by + members.length) % members.length];
@@ -120,7 +112,7 @@
     const stacked = getComputedStyle(name.firstChild).display === 'block';
     const spans = [...name.children].map((s) => s.getBoundingClientRect().width);
     const wide = stacked ? Math.max(...spans) : spans[0] + spans[1] + 30;
-    const limit = stacked ? Math.min(150, innerHeight * 0.135) : innerWidth > 600 ? 84 : 46;
+    const limit = stacked ? Math.min(150, innerHeight * (innerHeight < 760 ? 0.11 : 0.135)) : innerWidth > 600 ? 84 : 46;
     name.style.fontSize = `${Math.min(limit, (card.clientWidth / wide) * 98)}px`;
   }
 
@@ -133,10 +125,6 @@
     e.preventDefault();
     theatre.cheer(clock());
     setTimeout(() => { location.href = open.href; }, 620);
-  });
-  partner.addEventListener('click', () => {
-    const m = byId[current.partner];
-    select(m, { from: m.tab });
   });
 
   roster.addEventListener('click', (e) => {
@@ -213,10 +201,13 @@
     // Only zoom when both screens fit the window, so nothing is ever cut off.
     let zoom = roomy.matches && !calm.matches;
     root.classList.toggle('zoom', zoom);
+    fitName();
+    bio.textContent = longest;
     if (zoom && (title.scrollHeight > title.clientHeight + 1 || card.offsetTop + card.offsetHeight > roster.offsetTop + 1)) {
       zoom = false;
       root.classList.remove('zoom');
     }
+    bio.textContent = current.bio;
     title.style.transform = figure.style.transform = '';
     layout = null;
     if (zoom) {
@@ -261,7 +252,7 @@
       stage.style.setProperty('--ui', Math.max(0, (p - 0.75) * 4));
     }
   }
-  /* One wheel or trackpad gesture moves one screen, so a fast scroll can't run past the members. */
+  /* One wheel or trackpad gesture goes from the title to the members, or back. */
   const gesture = { last: 0, sum: 0, used: false, goal: null, began: 0, arrived: -9999 };
   const land = () => Object.assign(gesture, { goal: null, arrived: performance.now() });
   addEventListener('wheel', (e) => {
@@ -272,14 +263,14 @@
     // The tail of a swipe, or quick extra turns of the wheel, belong to the move that just ended.
     const paused = now - g.last > 200, since = now - g.arrived;
     g.last = now;
-    if ((paused && since > 800) || since > 1800) Object.assign(g, { sum: 0, used: false });
+    if ((paused && since > 200) || since > 1800) Object.assign(g, { sum: 0, used: false });
     if (g.used || g.goal !== null) return;
     g.sum += e.deltaY * (e.deltaMode === 1 ? 30 : 1);
     if (Math.abs(g.sum) < 12) return;
-    const stops = [0, Math.round($('#members').getBoundingClientRect().top + scrollY), root.scrollHeight - innerHeight];
-    const next = g.sum > 0 ? stops.find((y) => y > scrollY + 4) : stops.findLast((y) => y < scrollY - 4);
+    const members = Math.round($('#members').getBoundingClientRect().top + scrollY);
+    const next = g.sum > 0 ? members : 0;
     g.used = true;
-    if (next === undefined) return;
+    if (Math.abs(scrollY - next) < 4) return;
     Object.assign(g, { goal: next, began: now });
     scrollTo({ top: next, behavior: 'smooth' });
   }, { passive: false });

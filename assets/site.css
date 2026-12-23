@@ -68,8 +68,8 @@ html:not(.js) .roster a { color: inherit; font-size: 1.4rem; font-weight: 700; }
 html:not(.js) .roster img { width: 100%; height: auto; }
 
 .js .stage {
-  display: grid; overflow: hidden; height: 100svh; min-height: 560px;
-  grid-template: "head head" auto "card figure" minmax(0, 1fr) "roster roster" auto / minmax(0, 1fr) minmax(0, 1.05fr);
+  display: grid; overflow: hidden; height: 100svh; min-height: 640px;
+  grid-template: "head head" auto "card figure" minmax(0, 1fr) "roster roster" auto "follow follow" auto / minmax(0, 1fr) minmax(0, 1.05fr);
   gap: 0 3vw; padding: clamp(16px, 3svh, 32px) var(--pad) clamp(14px, 2.6svh, 28px);
 }
 .flood { position: absolute; inset: 0; }
@@ -85,16 +85,15 @@ html:not(.js) .roster img { width: 100%; height: auto; }
 .card .bio { max-width: 31em; margin-top: .5em; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.5em; }
 .stage .btn { background: var(--ink); color: var(--bg); }
-.stage .btn-partner { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
 .keys { margin-top: 1.1em; font-size: 1rem; }
 @media (hover: none), (max-height: 760px) { .keys { display: none; } }
 
-.figure { grid-area: figure; place-self: center; width: min(100%, 70svh); aspect-ratio: 1; touch-action: pan-y; cursor: grab; }
+.figure { grid-area: figure; place-self: center; width: min(100%, 66svh); aspect-ratio: 1; touch-action: pan-y; cursor: grab; }
 .figure:active { cursor: grabbing; }
 .figure canvas, .figure img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
 .figure.live img { display: none; }
 
-.js .roster { --d: min((100vw - 2 * var(--pad)) / 8, max(16svh, 84px)); grid-area: roster; display: flex; justify-content: center; }
+.js .roster { --gap: clamp(8px, 1.5vw, 24px); --d: min((100vw - 2 * var(--pad) - 7 * var(--gap)) / 8, clamp(72px, 13.5svh, 170px)); grid-area: roster; display: flex; justify-content: center; gap: var(--gap); }
 .js .roster li { width: var(--d); color: var(--ink); }
 .js .roster p { display: none; }
 .js .roster a { display: block; color: inherit; text-align: center; text-decoration: none; outline: 0; }
@@ -106,34 +105,35 @@ html:not(.js) .roster img { width: 100%; height: auto; }
 .js .roster [aria-selected="true"] span { font-weight: 800; }
 .js .roster a:focus-visible img { outline: 3px solid var(--stage-ink); outline-offset: 3px; }
 
+/* Logo in the corner, social links in the center. */
+.follow { grid-area: follow; display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: clamp(12px, 2.4svh, 26px); }
+.follow h2 { font-size: 1.125rem; font-weight: 700; letter-spacing: -.01em; }
+.logo { position: absolute; left: 0; bottom: 0; width: clamp(110px, 11vw, 160px); fill: currentColor; }
+.socials { display: flex; gap: 12px; }
+.socials a { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--ink, #fff); color: var(--bg, #1667a6); }
+.socials a:hover { background: var(--orange); color: var(--black); }
+.socials a:focus-visible { position: relative; z-index: 1; outline-color: var(--orange); }
+.socials svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html:not(.js) .follow { position: relative; margin: 0; padding: 32px var(--pad); }
+
 /* ---------- Zoom into the O (only when there is room and motion is welcome) ---------- */
-.zoom .journey { position: relative; height: 200svh; }
+/* The extra lvh covers phones, where the address bar hides while scrolling. */
+.zoom .journey { position: relative; height: calc(100svh + 100lvh); }
+.zoom.arrived .journey { background: var(--bg); }
 .zoom #members { position: absolute; top: 100svh; }
 .zoom .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .zoom .title { position: absolute; inset: 0; }
-.zoom .stage { position: absolute; inset: 0; height: auto; }
-.zoom .stage-head, .zoom .card, .zoom .roster { opacity: var(--ui, 1); }
+.zoom .stage { position: absolute; inset: 0; height: auto; min-height: 0; }
+.zoom .stage-head, .zoom .card, .zoom .roster, .zoom .follow { opacity: var(--ui, 1); }
 .zoom:not(.arrived) .stage { cursor: pointer; }
 .zoom:not(.arrived) .stage > :not(.flood) { pointer-events: none; }
-/* Three stops: title, members, social links. A fast swipe always stops at the members. */
+/* Two stops: the title and the members. */
 .zoom { scroll-snap-type: y mandatory; }
 .zoom .journey, .zoom #members { scroll-snap-align: start; }
-.zoom #members { width: 1px; height: 100svh; pointer-events: none; scroll-snap-stop: always; }
-.zoom .follow { scroll-snap-align: end; }
+.zoom #members { width: 1px; height: 100svh; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
-/* ---------- Social links ---------- */
-.follow { position: relative; padding: clamp(48px, 9vw, 110px) var(--pad) 40px; background: var(--black); color: #fff; }
-.follow h2 { font-size: clamp(2.1rem, 5.2vw, 4.75rem); font-weight: 750; line-height: 1; letter-spacing: -.025em; }
-.socials { display: grid; grid-template-columns: repeat(6, 1fr); max-width: calc(6 * 24svh); margin-top: clamp(24px, 4vw, 48px); }
-.socials a {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5em; aspect-ratio: 1; border-radius: 50%;
-  background: var(--orange); color: var(--black); font-size: clamp(.95rem, 1.6vw, 1.35rem); font-weight: 750; line-height: 1; text-decoration: none;
-}
-.socials a:hover { background: #fff; }
-.socials a:focus-visible { outline-color: #fff; outline-offset: -8px; }
-.socials svg { width: 26%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.logo { width: 170px; margin-top: clamp(48px, 7vw, 90px); fill: #fff; }
+@media (max-height: 760px) { .actions { margin-top: 1em; } }
 
 @media (max-aspect-ratio: 1/1) {
   .title { --cap: min(38vw, 17.5svh); gap: 20px; padding-block: 24px; }
@@ -145,22 +145,34 @@ html:not(.js) .roster img { width: 100%; height: auto; }
   .tagline { max-width: none; }
 
   .js .stage {
-    grid-template: "head" auto "figure" minmax(0, 1fr) "card" auto "roster" auto / minmax(0, 1fr);
+    grid-template: "head" auto "figure" minmax(0, 1fr) "card" auto "roster" auto "follow" auto / minmax(0, 1fr);
     gap: 0; padding-block: 10px 12px;
   }
   .stage-head { white-space: nowrap; }
   .stage-head h2 { font-size: 1.15rem; }
   .sound { font-size: .9375rem; }
-  .figure { width: auto; height: 100%; max-width: 100%; }
+  .figure { width: auto; height: 122%; max-width: 100%; }
   .card { width: 100%; }
   .name span { display: inline; }
   .card .role { margin-top: .3em; font-size: 1.1rem; }
   .card .bio { min-height: 5.6em; margin-top: .25em; font-size: 1rem; line-height: 1.4; }
   .actions { flex-wrap: nowrap; gap: 8px; margin-top: .6em; }
   .actions .btn { padding-inline: 1em; font-size: 1rem; white-space: nowrap; }
-  .js .roster { --d: min((100vw - 2 * var(--pad)) / 4, 10.5svh); flex-wrap: wrap; width: calc(var(--d) * 4); margin: 14px auto 0; }
+  .js .roster { --gap: 18px; --d: min((100vw - 2 * var(--pad) - 3 * var(--gap)) / 4, 9.4svh); flex-wrap: wrap; gap: 4px var(--gap); width: calc(var(--d) * 4 + var(--gap) * 3 + 1px); margin: 14px auto 0; }
   .js .roster span { margin: 2px 0 4px; font-size: .8125rem; }
   .js .roster span i { display: none; }
-  .socials { grid-template-columns: repeat(3, 1fr); max-width: calc(3 * 24svh); }
+  .follow { flex-wrap: wrap; gap: 0 14px; margin-top: 8px; padding-bottom: 32px; }
+  .follow h2 { font-size: 1rem; }
+  .socials { gap: 10px; }
+  .socials a { width: 42px; height: 42px; }
+  .logo { width: 84px; }
 }
+/* No room for the words next to six icons on a phone. */
+@media (max-width: 480px) { .follow h2 { position: absolute; right: 0; bottom: 0; line-height: 24px; } }
 .js .roster span i { font-style: normal; }
+@media (max-width: 360px) {
+  .stage-head h2 { font-size: 1rem; }
+  .sound { font-size: .8125rem; }
+  .socials { gap: 6px; }
+  .socials a { width: 40px; height: 40px; }
+}

@@ -17,7 +17,7 @@ To see it with the 3D figures, run `python -m http.server` in this folder and op
 
 ## Adding or changing a member
 
-- Text and link: edit the member's `<li>` in `index.html`. `data-partner` is the co-op partner's id; leave it out if there is none.
+- Text and link: edit the member's `<li>` in `index.html`.
 - Colors: the `[data-id="..."]` lines in `assets/site.css`.
 - A new member also needs a figure in `assets/figures.js` (`OUTFITS` and `FIGURES`), two pictures in `images/figures/`, and a font for the name, or the name falls back to Host Grotesk.
 - The font files hold only the letters of each name, so a changed name needs a new font file.
