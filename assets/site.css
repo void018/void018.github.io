@@ -1,0 +1,161 @@
+@font-face { font-family: "Host Grotesk"; src: url("fonts/host-grotesk.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+
+/* Each member's name is set in the font of their own site, cut down to the letters of the name. */
+@font-face { font-family: "ahmed-elnour"; src: url("fonts/ahmed-elnour.woff2") format("woff2"); }
+@font-face { font-family: "ahmed-siddig"; src: url("fonts/ahmed-siddig.woff2") format("woff2"); }
+@font-face { font-family: "monzir"; src: url("fonts/monzir.woff2") format("woff2"); }
+@font-face { font-family: "muaaz"; src: url("fonts/muaaz.woff2") format("woff2"); }
+@font-face { font-family: "abdullah"; src: url("fonts/abdullah.woff2") format("woff2"); }
+@font-face { font-family: "moaiad"; src: url("fonts/moaiad.woff2") format("woff2"); }
+@font-face { font-family: "omer"; src: url("fonts/omer.woff2") format("woff2"); }
+@font-face { font-family: "abdelsamad"; src: url("fonts/abdelsamad.woff2") format("woff2"); }
+
+:root {
+  --orange: #fc4700;
+  --black: #141414;
+  --pad: clamp(20px, 4.4vw, 64px);
+}
+
+/* Member colors: the background and text of their own site. */
+[data-id="ahmed-elnour"] { --bg: #1667a6; --ink: #fff; }
+[data-id="ahmed-siddig"] { --bg: #dcec2f; --ink: #12233f; }
+[data-id="monzir"] { --bg: #9be7c4; --ink: #15191e; }
+[data-id="muaaz"] { --bg: #ff9d8a; --ink: #3b0a14; }
+[data-id="abdullah"] { --bg: #10265c; --ink: #fff; }
+[data-id="moaiad"] { --bg: #ff7a1a; --ink: #16264d; }
+[data-id="omer"] { --bg: #3a1450; --ink: #fff; }
+[data-id="abdelsamad"] { --bg: #f0b41c; --ink: #1c1b1a; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--orange); color: var(--black); font: 500 1.125rem/1.5 "Host Grotesk", system-ui, sans-serif; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+ul { list-style: none; }
+img, svg { display: block; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.skip-link { position: absolute; left: 16px; top: -80px; z-index: 20; padding: 10px 18px; background: var(--black); color: #fff; }
+.skip-link:focus { top: 16px; }
+
+.btn {
+  display: inline-block; padding: .7em 1.3em .75em; border: 0; border-radius: 99px; cursor: pointer;
+  background: var(--black); color: #fff; font-weight: 700; line-height: 1.2; text-decoration: none;
+}
+.btn:hover { background: #000; }
+.btn:active { transform: scale(.97); }
+
+/* ---------- Title ---------- */
+.title { --cap: min(26vw, 44svh); display: flex; flex-direction: column; gap: clamp(20px, 5svh, 56px); min-height: 100svh; padding: clamp(20px, 5svh, 56px) var(--pad); background: var(--orange); }
+.wordmark { display: flex; align-items: center; gap: calc(var(--cap) * .05); height: var(--cap); }
+.wordmark svg { height: 100%; fill: var(--black); }
+.o { flex: none; width: calc(var(--cap) * 1.04); aspect-ratio: 1; border: calc(var(--cap) * .115) solid var(--black); border-radius: 50%; }
+/* The chosen member stands in the O. */
+.o { background: var(--o-bg, #1667a6) var(--o-face, url("../images/figures/ahmed-elnour-face.webp")) center / 100% padding-box; }
+.letter-id { margin-left: calc(var(--cap) * .03); }
+.intro { display: grid; grid-template-columns: 1fr minmax(0, 31rem); gap: 24px 8vw; margin-top: auto; }
+.tagline { max-width: 9em; font-size: clamp(2.1rem, 5.2vw, 4.75rem); font-weight: 750; line-height: 1; letter-spacing: -.025em; }
+.intro div p + p { margin-top: .7em; }
+.intro .btn { margin-top: 1.5em; font-size: 1.25rem; }
+
+/* ---------- Members ---------- */
+.stage { position: relative; background: var(--bg, #1667a6); color: var(--ink, #fff); }
+
+/* Without JavaScript the members are a plain list of links. */
+html:not(.js) .roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+html:not(.js) .roster li { padding: 24px; background: var(--bg); color: var(--ink); }
+html:not(.js) .roster a { color: inherit; font-size: 1.4rem; font-weight: 700; }
+html:not(.js) .roster img { width: 100%; height: auto; }
+
+.js .stage {
+  display: grid; overflow: hidden; height: 100svh; min-height: 560px;
+  grid-template: "head head" auto "card figure" minmax(0, 1fr) "roster roster" auto / minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 0 3vw; padding: clamp(16px, 3svh, 32px) var(--pad) clamp(14px, 2.6svh, 28px);
+}
+.flood { position: absolute; inset: 0; }
+.stage > :not(.flood) { position: relative; }
+.stage-head { grid-area: head; z-index: 1; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.stage-head h2 { font-size: clamp(1.2rem, 1.9vw, 1.6rem); font-weight: 700; letter-spacing: -.015em; }
+.sound { padding: .5em 1em; border: 2px solid currentColor; border-radius: 99px; background: none; font-size: 1rem; font-weight: 650; line-height: 1.2; cursor: pointer; }
+
+.card { grid-area: card; align-self: center; min-width: 0; }
+.name { font-weight: 400; line-height: .95; white-space: nowrap; }
+.name span { display: block; width: max-content; }
+.card .role { margin-top: .7em; font-size: clamp(1.2rem, 1.8vw, 1.5rem); font-weight: 750; line-height: 1.25; }
+.card .bio { max-width: 31em; margin-top: .5em; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.5em; }
+.stage .btn { background: var(--ink); color: var(--bg); }
+.stage .btn-partner { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.keys { margin-top: 1.1em; font-size: 1rem; }
+@media (hover: none), (max-height: 760px) { .keys { display: none; } }
+
+.figure { grid-area: figure; place-self: center; width: min(100%, 70svh); aspect-ratio: 1; touch-action: pan-y; cursor: grab; }
+.figure:active { cursor: grabbing; }
+.figure canvas, .figure img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.figure.live img { display: none; }
+
+.js .roster { --d: min((100vw - 2 * var(--pad)) / 8, max(16svh, 84px)); grid-area: roster; display: flex; justify-content: center; }
+.js .roster li { width: var(--d); color: var(--ink); }
+.js .roster p { display: none; }
+.js .roster a { display: block; color: inherit; text-align: center; text-decoration: none; outline: 0; }
+.js .roster img { width: 100%; height: auto; border-radius: 50%; background: var(--bg); transition: translate .15s; }
+.js .roster a:not([aria-selected="true"]):hover img { translate: 0 -5px; }
+.js .roster span { display: block; margin-top: 6px; color: var(--stage-ink); font-size: clamp(.875rem, 1.1vw, 1rem); font-weight: 600; line-height: 1.2; }
+/* The chosen one has left its circle and stands on the stage. */
+.js .roster [aria-selected="true"] img { object-position: 100vw 0; background: none; box-shadow: inset 0 0 0 5px var(--stage-ink); }
+.js .roster [aria-selected="true"] span { font-weight: 800; }
+.js .roster a:focus-visible img { outline: 3px solid var(--stage-ink); outline-offset: 3px; }
+
+/* ---------- Zoom into the O (only when there is room and motion is welcome) ---------- */
+.zoom .journey { position: relative; height: 200svh; }
+.zoom #members { position: absolute; top: 100svh; }
+.zoom .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.zoom .title { position: absolute; inset: 0; }
+.zoom .stage { position: absolute; inset: 0; height: auto; }
+.zoom .stage-head, .zoom .card, .zoom .roster { opacity: var(--ui, 1); }
+.zoom:not(.arrived) .stage { cursor: pointer; }
+.zoom:not(.arrived) .stage > :not(.flood) { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* ---------- Social links ---------- */
+.follow { position: relative; padding: clamp(48px, 9vw, 110px) var(--pad) 40px; background: var(--black); color: #fff; }
+.follow h2 { font-size: clamp(2.1rem, 5.2vw, 4.75rem); font-weight: 750; line-height: 1; letter-spacing: -.025em; }
+.socials { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: clamp(24px, 4vw, 48px); }
+.socials a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5em; aspect-ratio: 1; border-radius: 50%;
+  background: var(--orange); color: var(--black); font-size: clamp(.95rem, 1.6vw, 1.35rem); font-weight: 750; line-height: 1; text-decoration: none;
+}
+.socials a:hover { background: #fff; }
+.socials a:focus-visible { outline-color: #fff; outline-offset: -8px; }
+.socials svg { width: 26%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.logo { width: 170px; margin-top: clamp(48px, 7vw, 90px); fill: #fff; }
+
+@media (max-aspect-ratio: 1/1) {
+  .title { --cap: min(38vw, 17.5svh); gap: 20px; padding-block: 24px; }
+  .wordmark { flex-wrap: wrap; align-content: flex-start; width: calc(var(--cap) * 2.3); height: auto; row-gap: calc(var(--cap) * .08); }
+  .wordmark svg { height: var(--cap); }
+  .letter-id { margin-left: 0; }
+  .intro { grid-template-columns: 1fr; gap: 16px; }
+  .intro .btn { margin-top: 1em; }
+  .tagline { max-width: none; }
+
+  .js .stage {
+    grid-template: "head" auto "figure" minmax(0, 1fr) "card" auto "roster" auto / minmax(0, 1fr);
+    gap: 0; padding-block: 10px 12px;
+  }
+  .stage-head { white-space: nowrap; }
+  .stage-head h2 { font-size: 1.15rem; }
+  .sound { font-size: .9375rem; }
+  .figure { width: auto; height: 100%; max-width: 100%; }
+  .card { width: 100%; }
+  .name span { display: inline; }
+  .card .role { margin-top: .3em; font-size: 1.1rem; }
+  .card .bio { min-height: 5.6em; margin-top: .25em; font-size: 1rem; line-height: 1.4; }
+  .actions { flex-wrap: nowrap; gap: 8px; margin-top: .6em; }
+  .actions .btn { padding-inline: 1em; font-size: 1rem; white-space: nowrap; }
+  .js .roster { --d: min((100vw - 2 * var(--pad)) / 4, 10.5svh); flex-wrap: wrap; width: calc(var(--d) * 4); margin: 14px auto 0; }
+  .js .roster span { margin: 2px 0 4px; font-size: .8125rem; }
+  .js .roster span i { display: none; }
+  .socials { grid-template-columns: repeat(3, 1fr); }
+}
+.js .roster span i { font-style: normal; }
