@@ -115,12 +115,17 @@ html:not(.js) .roster img { width: 100%; height: auto; }
 .zoom .stage-head, .zoom .card, .zoom .roster { opacity: var(--ui, 1); }
 .zoom:not(.arrived) .stage { cursor: pointer; }
 .zoom:not(.arrived) .stage > :not(.flood) { pointer-events: none; }
+/* Three stops: title, members, social links. A fast swipe always stops at the members. */
+.zoom { scroll-snap-type: y mandatory; }
+.zoom .journey, .zoom #members { scroll-snap-align: start; }
+.zoom #members { width: 1px; height: 100svh; pointer-events: none; scroll-snap-stop: always; }
+.zoom .follow { scroll-snap-align: end; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 /* ---------- Social links ---------- */
 .follow { position: relative; padding: clamp(48px, 9vw, 110px) var(--pad) 40px; background: var(--black); color: #fff; }
 .follow h2 { font-size: clamp(2.1rem, 5.2vw, 4.75rem); font-weight: 750; line-height: 1; letter-spacing: -.025em; }
-.socials { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: clamp(24px, 4vw, 48px); }
+.socials { display: grid; grid-template-columns: repeat(6, 1fr); max-width: calc(6 * 24svh); margin-top: clamp(24px, 4vw, 48px); }
 .socials a {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5em; aspect-ratio: 1; border-radius: 50%;
   background: var(--orange); color: var(--black); font-size: clamp(.95rem, 1.6vw, 1.35rem); font-weight: 750; line-height: 1; text-decoration: none;
@@ -156,6 +161,6 @@ html:not(.js) .roster img { width: 100%; height: auto; }
   .js .roster { --d: min((100vw - 2 * var(--pad)) / 4, 10.5svh); flex-wrap: wrap; width: calc(var(--d) * 4); margin: 14px auto 0; }
   .js .roster span { margin: 2px 0 4px; font-size: .8125rem; }
   .js .roster span i { display: none; }
-  .socials { grid-template-columns: repeat(3, 1fr); }
+  .socials { grid-template-columns: repeat(3, 1fr); max-width: calc(3 * 24svh); }
 }
 .js .roster span i { font-style: normal; }

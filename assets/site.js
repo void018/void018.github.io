@@ -261,7 +261,32 @@
       stage.style.setProperty('--ui', Math.max(0, (p - 0.75) * 4));
     }
   }
-  addEventListener('scroll', scrolled, { passive: true });
+  /* One wheel or trackpad gesture moves one screen, so a fast scroll can't run past the members. */
+  const gesture = { last: 0, sum: 0, used: false, goal: null, began: 0, arrived: -9999 };
+  const land = () => Object.assign(gesture, { goal: null, arrived: performance.now() });
+  addEventListener('wheel', (e) => {
+    if (!layout || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    const g = gesture, now = e.timeStamp;
+    if (g.goal !== null && now - g.began > 1500) land(); // something else took over, like the scrollbar
+    // The tail of a swipe, or quick extra turns of the wheel, belong to the move that just ended.
+    const paused = now - g.last > 200, since = now - g.arrived;
+    g.last = now;
+    if ((paused && since > 800) || since > 1800) Object.assign(g, { sum: 0, used: false });
+    if (g.used || g.goal !== null) return;
+    g.sum += e.deltaY * (e.deltaMode === 1 ? 30 : 1);
+    if (Math.abs(g.sum) < 12) return;
+    const stops = [0, Math.round($('#members').getBoundingClientRect().top + scrollY), root.scrollHeight - innerHeight];
+    const next = g.sum > 0 ? stops.find((y) => y > scrollY + 4) : stops.findLast((y) => y < scrollY - 4);
+    g.used = true;
+    if (next === undefined) return;
+    Object.assign(g, { goal: next, began: now });
+    scrollTo({ top: next, behavior: 'smooth' });
+  }, { passive: false });
+  addEventListener('scroll', () => {
+    if (gesture.goal !== null && Math.abs(scrollY - gesture.goal) < 2) land();
+    scrolled();
+  }, { passive: true });
   new ResizeObserver(measure).observe($('.pin'));
   [calm, roomy].forEach((q) => q.addEventListener('change', measure));
   document.fonts.ready.then(measure);
